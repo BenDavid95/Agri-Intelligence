@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agri-Intelligence: AI-Powered Smart Farming Platform</title>
+    <!-- Google Fonts -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="logo-container">
+            <i class="fas fa-leaf logo-icon"></i>
+            <span class="logo-text">Agri-Intelligence</span>
+        </div>
+        
+        <ul class="nav-links">
+            <li class="nav-item active">
+                <a data-tab="dashboard">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a data-tab="crop-recommendation">
+                    <i class="fas fa-seedling"></i>
+                    <span>Crop Recommender</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a data-tab="fertilizer-recommendation">
+                    <i class="fas fa-flask"></i>
+                    <span>Fertilizer Guide</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a data-tab="yield-prediction">
+                    <i class="fas fa-tractor"></i>
+                    <span>Yield Predictor</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a data-tab="soil-analysis">
+                    <i class="fas fa-mountain"></i>
+                    <span>Soil Health Analyzer</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a data-tab="profit-estimator">
+                    <i class="fas fa-hand-holding-dollar"></i>
+                    <span>Profit Estimator</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a data-tab="weather-dashboard">
+                    <i class="fas fa-cloud-sun"></i>
+                    <span>Weather Station</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a data-tab="assistant">
+                    <i class="fas fa-comments"></i>
+                    <span>AI Farm Assistant</span>
+                </a>
+            </li>
+            <li class="nav-item" id="navAdmin" style="display: none;">
+                <a data-tab="admin-portal">
+                    <i class="fas fa-users-cog"></i>
+                    <span>Admin Portal</span>
+                </a>
+            </li>
+        </ul>
+        
+        <div class="sidebar-footer">
+            <div class="user-profile-summary" id="sidebarProfile" style="display: none;">
+                <div class="profile-avatar" id="profileAvatar">U</div>
+                <div class="profile-info">
+                    <span class="profile-name" id="profileName">Farmer User</span>
+                    <span class="profile-role" id="profileRole">Farmer</span>
+                </div>
+            </div>
+            
+            <button class="btn-primary" id="authBtn" style="width: 100%;">
+                <i class="fas fa-sign-in-alt"></i> Login / Register
+            </button>
+            <button class="btn-outline" id="logoutBtn" style="width: 100%; display: none;">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-container">
+        
+        <!-- Top Navigation Bar -->
+        <header class="topbar">
+            <h1 class="page-title" id="currentViewTitle">Farm Analytics Dashboard</h1>
+            <div class="topbar-controls">
+                <button class="theme-toggle-btn" title="Toggle Dark/Light Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard View Panel -->
+        <section class="view-panel active" id="dashboard">
+            <div class="grid-cols-12">
+                <!-- KPI Stat Cards -->
+                <div class="card stat-card" style="grid-column: span 4;">
+                    <div class="stat-info">
+                        <span class="stat-label">Saved Reports</span>
+                        <span class="stat-value" id="dashReportsCount">0</span>
+                    </div>
+                    <div class="stat-icon-wrapper bg-blue-light">
+                        <i class="far fa-file-alt"></i>
+                    </div>
+                </div>
+                
+                <div class="card stat-card" style="grid-column: span 4;">
+                    <div class="stat-info">
+                        <span class="stat-label">Latest Soil Score</span>
+                        <span class="stat-value" id="dashSoilScore">N/A</span>
+                    </div>
+                    <div class="stat-icon-wrapper bg-emerald-light">
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                </div>
+                
+                <div class="card stat-card" style="grid-column: span 4;">
+                    <div class="stat-info">
+                        <span class="stat-label">Soil Status</span>
+                        <span class="stat-value" id="dashSoilStatus">No Data</span>
+                    </div>
+                    <div class="stat-icon-wrapper bg-amber-light">
+                        <i class="fas fa-shield-halved"></i>
+                    </div>
+                </div>
+                
+                <!-- Main Activity Log -->
+                <div class="card" style="grid-column: span 7; height: 350px; display: flex; flex-direction: column;">
+                    <h2 class="card-title"><i class="fas fa-history"></i> Recent Recommendations Log</h2>
+                    <ul id="recentActivityList" style="list-style: none; overflow-y: auto; flex-grow: 1;">
+                        <li style="padding: 1rem; text-align: center; color: var(--text-secondary); font-size: 0.85rem;">
+                            Please register or sign in to track and save your recommendations.
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Soil Score History Chart -->
+                <div class="card" style="grid-column: span 5; height: 350px; display: flex; flex-direction: column;">
+                    <h2 class="card-title"><i class="fas fa-chart-area"></i> Soil Health History</h2>
+                    <div style="flex-grow: 1; position: relative;">
+                        <canvas id="soilHistoryChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Saved Reports lists -->
+                <div class="card" style="grid-column: span 12; max-height: 250px; display: flex; flex-direction: column;">
+                    <h2 class="card-title"><i class="far fa-bookmark"></i> Saved Farming Strategy Reports</h2>
+                    <ul id="dashboardReportsList" style="list-style: none; overflow-y: auto; flex-grow: 1;">
+                        <li style="padding: 1rem; text-align: center; color: var(--text-secondary); font-size: 0.85rem;">
+                            Save reports from recommendation modules to see them here.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Crop Recommendation Panel -->
+        <section class="view-panel" id="crop-recommendation">
+            <div class="grid-cols-12">
+                <!-- Form Inputs -->
+                <div class="card" style="grid-column: span 5;">
+                    <h2 class="card-title"><i class="fas fa-pencil"></i> Soil & Weather Inputs</h2>
+                    <form id="cropForm">
+                        <div class="form-group">
+                            <label>Nitrogen (N) - Soil Nutrient</label>
+                            <div class="form-control-range">
+                                <input type="range" id="cropN" min="10" max="150" value="80">
+                                <span class="range-val">80</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Phosphorus (P) - Soil Nutrient</label>
+                            <div class="form-control-range">
+                                <input type="range" id="cropP" min="5" max="150" value="40">
+                                <span class="range-val">40</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Potassium (K) - Soil Nutrient</label>
+                            <div class="form-control-range">
+                                <input type="range" id="cropK" min="5" max="220" value="40">
+                                <span class="range-val">40</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Soil pH level (0 - 14)</label>
+                            <input type="number" id="cropPh" step="0.1" min="3.5" max="9.5" value="6.2" class="form-control" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Temperature (°C)</label>
+                                <input type="number" id="cropTemp" step="0.1" value="24.5" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Humidity (%)</label>
+                                <input type="number" id="cropHum" step="1" min="10" max="100" value="80" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Rainfall (mm)</label>
+                            <input type="number" id="cropRain" step="1" value="180" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-wand-magic-sparkles"></i> Recommend Best Crop
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Display Results -->
+                <div class="card result-card" id="cropResultBox" style="grid-column: span 7; display: none;">
+                    <h2 class="card-title"><i class="fas fa-circle-check"></i> Analysis Yield Recommendations</h2>
+                    
+                    <div class="crop-result-display">
+                        <div class="crop-img-container" id="resCropImgIcon">
+                            <i class="fas fa-seedling"></i>
+                        </div>
+                        
+                        <div class="crop-info-rows">
+                            <span class="crop-result-title" id="resCropName">Rice</span>
+                            <p id="resCropDesc" style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.4; margin-bottom: 0.5rem;"></p>
+                            
+                            <div class="crop-meta-grid">
+                                <div class="crop-meta-item">
+                                    <span class="crop-meta-label">Match Confidence</span>
+                                    <span class="crop-meta-value" id="resCropConfidence">98.5%</span>
+                                </div>
+                                <div class="crop-meta-item">
+                                    <span class="crop-meta-label">Est. Crop Yield</span>
+                                    <span class="crop-meta-value" id="resCropYield">4 tons/ha</span>
+                                </div>
+                                <div class="crop-meta-item">
+                                    <span class="crop-meta-label">Duration</span>
+                                    <span class="crop-meta-value" id="resCropDuration">120 days</span>
+                                </div>
+                            </div>
+                            
+                            <div style="font-size: 0.85rem; margin-top: 0.5rem;">
+                                <strong>Market Demand Score: </strong> <span id="resCropDemand">High</span>
+                            </div>
+                            
+                            <div style="margin-top: 1rem;">
+                                <strong style="font-size: 0.85rem; display: block; margin-bottom: 0.4rem;">Alternative Crops:</strong>
+                                <div id="resCropAlternatives" style="display: flex; flex-wrap: wrap;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1rem; display: flex; justify-content: flex-end;">
+                        <button class="btn-outline" id="saveCropReportBtn" style="width: auto;">
+                            <i class="far fa-save"></i> Save Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Fertilizer Recommendation Panel -->
+        <section class="view-panel" id="fertilizer-recommendation">
+            <div class="grid-cols-12">
+                <!-- Inputs Form -->
+                <div class="card" style="grid-column: span 5;">
+                    <h2 class="card-title"><i class="fas fa-pencil"></i> Soil Nutrient & Crop selection</h2>
+                    <form id="fertilizerForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Target Crop Type</label>
+                                <select id="fertCrop" class="form-control" required>
+                                    <option value="Rice">Rice</option>
+                                    <option value="Maize">Maize</option>
+                                    <option value="Sugarcane">Sugarcane</option>
+                                    <option value="Cotton">Cotton</option>
+                                    <option value="Tobacco">Tobacco</option>
+                                    <option value="Wheat">Wheat</option>
+                                    <option value="Barley">Barley</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Soil Texture Type</label>
+                                <select id="fertSoil" class="form-control" required>
+                                    <option value="Loamy">Loamy</option>
+                                    <option value="Sandy">Sandy</option>
+                                    <option value="Clay">Clayey</option>
+                                    <option value="Black">Black Soil</option>
+                                    <option value="Red">Red Soil</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Soil Moisture (%)</label>
+                            <div class="form-control-range">
+                                <input type="range" id="fertMoisture" min="15" max="80" value="45">
+                                <span class="range-val">45</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Soil Nitrogen (N) (ppm)</label>
+                            <input type="number" id="fertN" class="form-control" value="65" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Soil Phosphorus (P) (ppm)</label>
+                            <input type="number" id="fertP" class="form-control" value="25" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Soil Potassium (K) (ppm)</label>
+                            <input type="number" id="fertK" class="form-control" value="38" required>
+                        </div>
+                        <div class="form-row" style="display: none;">
+                            <input type="hidden" id="fertTemp" value="24.0">
+                            <input type="hidden" id="fertHum" value="70">
+                        </div>
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-capsules"></i> Prescribe Fertilizer
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Display Output -->
+                <div class="card result-card" id="fertResultBox" style="grid-column: span 7; display: none;">
+                    <h2 class="card-title"><i class="fas fa-vial-virus"></i> Prescribed Fertilizer Strategy</h2>
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary);">Recommended Fertilizer Formula</span>
+                        <h3 style="font-family: var(--font-title); font-size: 1.75rem; font-weight: 800; color: var(--accent-green);" id="resFertName">DAP</h3>
+                        
+                        <div style="margin-top: 0.5rem; font-size: 0.9rem;">
+                            <strong>Estimated Quantity Required: </strong> <span id="resFertQty">1.5 bags/acre</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Chart & Checklist columns -->
+                    <div class="grid-cols-12" style="margin-bottom: 1.5rem;">
+                        <div style="grid-column: span 6; height: 180px; position: relative;">
+                            <canvas id="fertNPKChart"></canvas>
+                        </div>
+                        <div style="grid-column: span 6;">
+                            <strong style="font-size: 0.85rem; display: block; margin-bottom: 0.4rem;">Soil Deficiencies Checklist:</strong>
+                            <ul id="resFertDeficiencies" style="list-style: none; display: flex; flex-direction: column; gap: 0.4rem;"></ul>
+                        </div>
+                    </div>
+                    
+                    <!-- Directions -->
+                    <div style="background-color: var(--bg-primary); padding: 1rem; border-radius: 12px; font-size: 0.85rem;">
+                        <strong><i class="fas fa-info-circle text-success" style="margin-right: 0.4rem;"></i> Application Instructions:</strong>
+                        <p id="resFertInstruct" style="margin-top: 0.25rem; line-height: 1.4; color: var(--text-secondary);"></p>
+                    </div>
+                    
+                    <div style="margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1rem; display: flex; justify-content: flex-end;">
+                        <button class="btn-outline" id="saveFertReportBtn" style="width: auto;">
+                            <i class="far fa-save"></i> Save Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Crop Yield Predictor Panel -->
+        <section class="view-panel" id="yield-prediction">
+            <div class="grid-cols-12">
+                <!-- Inputs Form -->
+                <div class="card" style="grid-column: span 5;">
+                    <h2 class="card-title"><i class="fas fa-pencil"></i> Crop & Growing Parameters</h2>
+                    <form id="yieldForm">
+                        <div class="form-group">
+                            <label>Target Crop</label>
+                            <select id="yieldCrop" class="form-control" required>
+                                <option value="rice">Rice</option>
+                                <option value="maize">Maize</option>
+                                <option value="cotton">Cotton</option>
+                                <option value="banana">Banana</option>
+                                <option value="mango">Mango</option>
+                                <option value="grapes">Grapes</option>
+                                <option value="watermelon">Watermelon</option>
+                                <option value="coffee">Coffee</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Cultivation Area (Hectares)</label>
+                            <input type="number" id="yieldArea" step="0.1" value="5.0" class="form-control" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Avg Temperature (°C)</label>
+                                <input type="number" id="yieldTemp" step="0.1" value="25.5" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Expected Rainfall (mm)</label>
+                                <input type="number" id="yieldRain" step="1" value="120" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nitrogen (ppm)</label>
+                                <input type="number" id="yieldN" value="70" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Phosphorus (ppm)</label>
+                                <input type="number" id="yieldP" value="40" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Potassium (ppm)</label>
+                            <input type="number" id="yieldK" value="35" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-calculator"></i> Predict Harvest Yield
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Display Results -->
+                <div class="card result-card" id="yieldResultBox" style="grid-column: span 7; display: none;">
+                    <h2 class="card-title"><i class="fas fa-chart-bar"></i> Yield Output Prediction</h2>
+                    
+                    <div class="grid-cols-12" style="margin-bottom: 1.5rem;">
+                        <div class="card stat-card" style="grid-column: span 6; background-color: var(--bg-primary); box-shadow: none;">
+                            <div class="stat-info">
+                                <span class="stat-label">Estimated Output</span>
+                                <span class="stat-value" id="resYieldValue" style="color: var(--accent-green);">18.5 tons</span>
+                            </div>
+                        </div>
+                        <div class="card stat-card" style="grid-column: span 6; background-color: var(--bg-primary); box-shadow: none;">
+                            <div class="stat-info">
+                                <span class="stat-label">Yield Per Hectare</span>
+                                <span class="stat-value" id="resYieldPerHa">3.7 tons/ha</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid-cols-12" style="margin-bottom: 1.5rem;">
+                        <!-- Comparison Chart -->
+                        <div style="grid-column: span 6; height: 180px; position: relative;">
+                            <canvas id="yieldComparisonChart"></canvas>
+                        </div>
+                        <!-- Risks -->
+                        <div style="grid-column: span 6;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <strong style="font-size: 0.85rem;">Farming Risk Matrix:</strong>
+                                <span id="resYieldConfidence" class="badge bg-success">92% Match</span>
+                            </div>
+                            <ul id="resYieldRisks" style="list-style: none; display: flex; flex-direction: column; gap: 0.4rem;"></ul>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1rem; display: flex; justify-content: flex-end;">
+                        <button class="btn-outline" id="saveYieldReportBtn" style="width: auto;">
+                            <i class="far fa-save"></i> Save Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Soil Health Analyzer Panel -->
+        <section class="view-panel" id="soil-analysis">
+            <div class="grid-cols-12">
+                <!-- Form Inputs -->
+                <div class="card" style="grid-column: span 5;">
+                    <h2 class="card-title"><i class="fas fa-pencil"></i> Soil Quality Parameters</h2>
+                    <form id="soilForm">
+                        <div class="form-group">
+                            <label>Soil pH level (0.0 - 14.0)</label>
+                            <input type="number" id="soilPh" step="0.1" min="3.0" max="11.0" value="6.5" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Nitrogen (N) Content (ppm)</label>
+                            <input type="number" id="soilN" min="0" value="95" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Phosphorus (P) Content (ppm)</label>
+                            <input type="number" id="soilP" min="0" value="48" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Potassium (K) Content (ppm)</label>
+                            <input type="number" id="soilK" min="0" value="38" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-heart-pulse"></i> Analyze Soil Health
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Display Results -->
+                <div class="card result-card" id="soilResultBox" style="grid-column: span 7; display: none;">
+                    <h2 class="card-title"><i class="fas fa-heart-circle-check"></i> Soil Health Diagnostic Report</h2>
+                    
+                    <div class="grid-cols-12" style="margin-bottom: 1.5rem; align-items: center;">
+                        <!-- Gauge circular progress -->
+                        <div style="grid-column: span 5;">
+                            <div class="soil-gauge-container">
+                                <div class="circle-gauge">
+                                    <svg>
+                                        <circle class="circle-bg" cx="75" cy="75" r="70"></circle>
+                                        <circle class="circle-progress" id="soilGaugeProgress" cx="75" cy="75" r="70"></circle>
+                                    </svg>
+                                    <div class="gauge-val-text">
+                                        <span id="soilGaugeValue">0</span>
+                                        <span class="gauge-unit">Score</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Status metrics -->
+                        <div style="grid-column: span 7;">
+                            <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary);">Overall Rating</span>
+                            <div style="display: flex; align-items: center; gap: 0.75rem; margin-top: 0.25rem; margin-bottom: 0.75rem;">
+                                <h3 style="font-family: var(--font-title); font-size: 1.5rem; font-weight: 800;">Soil Health Card</h3>
+                                <span id="resSoilStatusBadge" class="badge bg-success">Optimal</span>
+                            </div>
+                            <strong style="font-size: 0.85rem; display: block; margin-bottom: 0.4rem;">Deficiencies & Alerts:</strong>
+                            <ul id="resSoilAlerts" style="list-style: none; display: flex; flex-direction: column; gap: 0.25rem;"></ul>
+                        </div>
+                    </div>
+                    
+                    <!-- Suggestions list -->
+                    <div style="background-color: var(--bg-primary); padding: 1rem; border-radius: 16px; margin-bottom: 1rem;">
+                        <strong style="font-size: 0.85rem; display: block; margin-bottom: 0.5rem;"><i class="fas fa-wand-magic-sparkles text-success"></i> Improvement Suggestions:</strong>
+                        <ul id="resSoilSuggestions" style="list-style: none; display: flex; flex-direction: column; gap: 0.4rem; padding-left: 0.25rem;"></ul>
+                    </div>
+                    
+                    <div style="margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 1rem; display: flex; justify-content: flex-end;">
+                        <button class="btn-outline" id="saveSoilReportBtn" style="width: auto;">
+                            <i class="far fa-save"></i> Save Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Profit Estimator Panel -->
+        <section class="view-panel" id="profit-estimator">
+            <div class="grid-cols-12">
+                <!-- Input Form -->
+                <div class="card" style="grid-column: span 5;">
+                    <h2 class="card-title"><i class="fas fa-pencil"></i> Area & Yield parameters</h2>
+                    <form id="profitForm">
+                        <div class="form-group">
+                            <label>Target Crop Type</label>
+                            <select id="profitCrop" class="form-control" required>
+                                <option value="rice">Rice</option>
+                                <option value="maize">Maize</option>
+                                <option value="cotton">Cotton</option>
+                                <option value="banana">Banana</option>
+                                <option value="mango">Mango</option>
+                                <option value="grapes">Grapes</option>
+                                <option value="watermelon">Watermelon</option>
+                                <option value="coffee">Coffee</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Cultivation Land (Hectares)</label>
+                            <input type="number" id="profitArea" step="0.1" value="8.0" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Expected Crop Yield (Metric Tons)</label>
+                            <input type="number" id="profitYield" step="0.1" value="28.5" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-funnel-dollar"></i> Calculate Profitability
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Display Results -->
+                <div class="card result-card" id="profitResultBox" style="grid-column: span 7; display: none;">
+                    <h2 class="card-title"><i class="fas fa-sack-dollar"></i> Estimated Financial Statements</h2>
+                    
+                    <div class="grid-cols-12" style="margin-bottom: 1.5rem;">
+                        <div class="card stat-card" style="grid-column: span 6; background-color: var(--bg-primary); box-shadow: none;">
+                            <div class="stat-info">
+                                <span class="stat-label">Estimated Revenue</span>
+                                <span class="stat-value" id="resProfitRevenue">$0.00</span>
+                            </div>
+                        </div>
+                        <div class="card stat-card" style="grid-column: span 6; background-color: var(--bg-primary); box-shadow: none;">
+                            <div class="stat-info">
+                                <span class="stat-label">Total Expenses</span>
+                                <span class="stat-value" id="resProfitExpenses">$0.00</span>
+                            </div>
+                        </div>
+                        <div class="card stat-card" style="grid-column: span 6; background-color: var(--bg-primary); box-shadow: none;">
+                            <div class="stat-info">
+                                <span class="stat-label">Predicted Net Profit</span>
+                                <span class="stat-value" id="resProfitNet" style="color: var(--accent-green);">$0.00</span>
+                            </div>
+                        </div>
+                        <div class="card stat-card" style="grid-column: span 6; background-color: var(--bg-primary); box-shadow: none;">
+                            <div class="stat-info">
+                                <span class="stat-label">Profit Margin</span>
+                                <span class="stat-value" id="resProfitMargin">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Visual charts comparison -->
+                    <div style="height: 200px; position: relative; margin-bottom: 1rem;">
+                        <canvas id="profitComparisonChart"></canvas>
+                    </div>
+                    
+                    <div style="margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 1rem; display: flex; justify-content: flex-end;">
+                        <button class="btn-outline" id="saveProfitReportBtn" style="width: auto;">
+                            <i class="far fa-save"></i> Save Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Weather Dashboard Panel -->
+        <section class="view-panel" id="weather-dashboard">
+            <div class="grid-cols-12">
+                <!-- Weather Details Cards -->
+                <div class="card" style="grid-column: span 6;">
+                    <h2 class="card-title"><i class="fas fa-umbrella"></i> Live Farming Weather</h2>
+                    <div class="weather-details-grid" style="margin-bottom: 1.5rem;">
+                        <div class="weather-metric-box">
+                            <i class="fas fa-temperature-high weather-metric-icon"></i>
+                            <span class="weather-metric-label">Temperature</span>
+                            <span class="weather-metric-value" id="weathTemp">28°C</span>
+                        </div>
+                        <div class="weather-metric-box">
+                            <i class="fas fa-droplet weather-metric-icon" style="color: #3b82f6;"></i>
+                            <span class="weather-metric-label">Humidity</span>
+                            <span class="weather-metric-value" id="weathHum">65%</span>
+                        </div>
+                        <div class="weather-metric-box">
+                            <i class="fas fa-cloud-showers-heavy weather-metric-icon" style="color: #10b981;"></i>
+                            <span class="weather-metric-label">Rainfall</span>
+                            <span class="weather-metric-value" id="weathRain">120 mm</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Suitability badge info -->
+                    <div class="card stat-card" style="background-color: var(--bg-primary); box-shadow: none; align-items: center; border: 1px solid var(--border-color);">
+                        <div class="stat-info">
+                            <span class="stat-label">Farming Suitability Index</span>
+                            <div style="display: flex; align-items: center; gap: 0.75rem; margin-top: 0.25rem;">
+                                <span class="stat-value" id="weathSuitScore">85/100</span>
+                                <span id="weathSuitText" class="badge bg-success">Optimal</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Weather Impact list -->
+                <div class="card" style="grid-column: span 6;">
+                    <h2 class="card-title"><i class="fas fa-circle-exclamation"></i> Weather Impact Analysis</h2>
+                    <div style="background-color: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 16px; padding: 1.25rem; min-height: 220px;">
+                        <strong style="font-size: 0.85rem; display: block; margin-bottom: 0.75rem;">Climate Crop Stresses:</strong>
+                        <ul id="weathImpactList" style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem;"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI Assistant Panel -->
+        <section class="view-panel" id="assistant">
+            <div class="grid-cols-12">
+                <div class="card chat-container" style="grid-column: span 12; height: 550px;">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="chat-bubble bot">
+                            <h3>Hello, I'm your Agri-Intelligence Assistant!</h3>
+                            <p>I can assist you with your daily farming decisions. How can I help you today?</p>
+                            <p><strong>Example Questions:</strong></p>
+                            <ul>
+                                <li>"What crop should I grow in sandy soil?"</li>
+                                <li>"How can I improve soil nitrogen levels?"</li>
+                                <li>"Why is my crop yield decreasing?"</li>
+                                <li>"What fertilizer matches clayey soil?"</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <form class="chat-input-area" id="chatForm">
+                        <input type="text" id="chatInput" class="form-control" placeholder="Ask your agricultural question..." required autocomplete="off">
+                        <button type="submit" class="btn-primary" style="width: auto;">
+                            <i class="fas fa-paper-plane"></i> Send
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin Portal Panel -->
+        <section class="view-panel" id="admin-portal">
+            <!-- Counts banner -->
+            <div class="grid-cols-12">
+                <div class="card stat-card" style="grid-column: span 4;">
+                    <div class="stat-info">
+                        <span class="stat-label">Total Users</span>
+                        <span class="stat-value" id="adminTotalUsers">0</span>
+                    </div>
+                    <div class="stat-icon-wrapper bg-blue-light">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+                
+                <div class="card stat-card" style="grid-column: span 4;">
+                    <div class="stat-info">
+                        <span class="stat-label">Prediction Logs</span>
+                        <span class="stat-value" id="adminTotalPredictions">0</span>
+                    </div>
+                    <div class="stat-icon-wrapper bg-emerald-light">
+                        <i class="fas fa-network-wired"></i>
+                    </div>
+                </div>
+                
+                <div class="card" style="grid-column: span 4; padding: 1rem 1.5rem; display: flex; flex-direction: column; justify-content: center; gap: 0.25rem;">
+                    <strong style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary);">Model Monitoring</strong>
+                    <div style="font-size: 0.75rem; line-height: 1.4;">
+                        <div>Crop Rec: <span id="adminCropAlgorithm" style="font-weight: 600;">None</span></div>
+                        <div>Fertilizer: <span id="adminFertAlgorithm" style="font-weight: 600;">None</span></div>
+                        <div>Yield Predict: <span id="adminYieldAlgorithm" style="font-weight: 600;">None</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Grid lists -->
+            <div class="grid-cols-12">
+                <!-- User lists & Add user -->
+                <div class="card" style="grid-column: span 7;">
+                    <h2 class="card-title"><i class="fas fa-users"></i> Platform Users</h2>
+                    <div class="admin-table-container" style="max-height: 220px; overflow-y: auto; margin-bottom: 1.5rem;">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Registered</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminUsersTable"></tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Add User Form -->
+                    <div style="border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                        <strong style="font-size: 0.85rem; display: block; margin-bottom: 0.75rem;">Create New User Account</strong>
+                        <form id="adminAddUserForm" style="display: flex; gap: 0.75rem; align-items: flex-end;">
+                            <div class="form-group" style="margin-bottom: 0; flex-grow: 1;">
+                                <label style="font-size: 0.75rem;">Username</label>
+                                <input type="text" id="adminAddUsername" class="form-control" style="padding: 0.5rem;" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0; flex-grow: 1;">
+                                <label style="font-size: 0.75rem;">Email</label>
+                                <input type="email" id="adminAddEmail" class="form-control" style="padding: 0.5rem;" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0; width: 100px;">
+                                <label style="font-size: 0.75rem;">Role</label>
+                                <select id="adminAddRole" class="form-control" style="padding: 0.5rem;">
+                                    <option value="user">User</option>
+                                    <option value="admin">Admin</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn-primary" style="width: auto; height: 38px; padding: 0 1rem; border-radius: 12px;">
+                                Create
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Share doughnut & Logs -->
+                <div class="card" style="grid-column: span 5; display: flex; flex-direction: column;">
+                    <h2 class="card-title"><i class="fas fa-chart-pie"></i> Predictions Share</h2>
+                    <div style="height: 180px; position: relative; margin-bottom: 1rem;">
+                        <canvas id="adminPredictionsShareChart"></canvas>
+                    </div>
+                    
+                    <!-- Recent logs table -->
+                    <div class="admin-table-container" style="flex-grow: 1; max-height: 150px; overflow-y: auto;">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Log ID</th>
+                                    <th>User</th>
+                                    <th>Module</th>
+                                    <th>Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminLogsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+    </main>
+
+    <!-- Authentication Modal -->
+    <div class="modal-overlay" id="authModal">
+        <div class="modal-content">
+            <button class="modal-close" id="closeAuthModal"><i class="fas fa-times"></i></button>
+            <h3 class="modal-title" id="authModalTitle">Sign In</h3>
+            
+            <form id="authForm">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="authUsername" class="form-control" placeholder="Enter username" required>
+                </div>
+                <div class="form-group" id="emailGroup" style="display: none;">
+                    <label>Email Address</label>
+                    <input type="email" id="authEmail" class="form-control" placeholder="name@domain.com">
+                </div>
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label>Password</label>
+                    <input type="password" id="authPassword" class="form-control" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="btn-primary" id="authSubmitBtn">Sign In</button>
+            </form>
+            
+            <div id="authToggleText" style="text-align: center; margin-top: 1.25rem; font-size: 0.85rem; color: var(--text-secondary);">
+                Don't have an account? <a href="#" id="switchToRegister">Register here</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Custom App Script -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
